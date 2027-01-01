@@ -4,7 +4,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Header } from '@/components/header';
-import { RecommendSection } from '@/components/douban-section';
+import { PlusHome, AreaRow, FlatRow } from '@/components/catalog';
+import { regions } from '@/lib/catalog';
 import { DetailModal } from '@/components/detail-modal';
 import { AggregatedCard, aggregateResults } from '@/components/video-card';
 import { useAppStore, resolveSource, isInDisabledSubscription, isSourceDisabled } from '@/lib/store';
@@ -15,7 +16,6 @@ import { cn, formatDisableTtl, validateSourceUrl } from '@/lib/utils';
 import { useToast } from '@/components/toast';
 import { EmptyState } from '@/components/states';
 import { Icon } from '@/components/icon';
-import { Dropdown } from '@/components/dropdown';
 import { SiteFooter } from '@/components/site-footer';
 import {
   applySearchFilters,
@@ -141,6 +141,16 @@ function HomeContent() {
   // 最近搜索改为搜索框下拉（聚焦展开、按输入过滤），不再常驻首屏
   const searchHistory = useSearchHistory(input);
 
+  const clearSearch = () => {
+    setInput('');
+    searchHistory.resetActive();
+    searchHistory.close();
+    if (urlQuery) {
+      setStreamedOutcomes([]);
+      router.replace('/', { scroll: false });
+    }
+  };
+
   const runSearch = (q: string) => {
     const query = q.trim().slice(0, 100);
     if (!query) {
@@ -198,7 +208,7 @@ function HomeContent() {
     <div className="min-h-screen flex flex-col">
       <Header />
 
-      <main className="relative flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <main className="relative flex-1 w-full min-w-0 px-[clamp(16px,6vw,150px)] py-6">
         {/* 首屏氛围渐变 */}
         {!urlQuery && (
           <div
@@ -251,6 +261,7 @@ function HomeContent() {
                   value={input}
                   maxLength={100}
                   onChange={(e) => {
+                    if (!e.target.value) return clearSearch();
                     setInput(e.target.value);
                     searchHistory.resetActive();
                   }}
@@ -272,9 +283,8 @@ function HomeContent() {
                     type="button"
                     className="shrink-0 self-center mr-1 p-1.5 rounded-full text-faint hover:text-content hover:bg-hover transition-colors"
                     onClick={() => {
-                      setInput('');
-                      searchHistory.resetActive();
                       inputRef.current?.focus();
+                      clearSearch();
                     }}
                     aria-label="清空"
                   >
@@ -376,8 +386,13 @@ function HomeContent() {
                     <Icon name="filter" className="w-3.5 h-3.5" />
                     <span className="sr-only sm:not-sr-only">筛选</span>
                   </span>
+                  <AreaRow
+                    areas={groups.flatMap(group => group.items.flatMap(item => regions(item.area)))}
+                    value={filters.regions ?? []}
+                    onChange={areas => updateFilter('regions', areas)}
+                  />
                   {filterOptions.sources.length > 1 && (
-                    <Dropdown
+                    <FlatRow
                       ariaLabel="按点播源筛选"
                       align="auto"
                       variant="pill"
@@ -398,7 +413,7 @@ function HomeContent() {
                     />
                   )}
                   {filterOptions.years.length > 0 && (
-                    <Dropdown
+                    <FlatRow
                       ariaLabel="按年份筛选"
                       align="auto"
                       variant="pill"
@@ -419,7 +434,7 @@ function HomeContent() {
                     />
                   )}
                   {filterOptions.types.length > 0 && (
-                    <Dropdown
+                    <FlatRow
                       ariaLabel="按类型筛选"
                       align="auto"
                       variant="pill"
@@ -439,7 +454,7 @@ function HomeContent() {
                       ]}
                     />
                   )}
-                  <Dropdown
+                  <FlatRow
                     ariaLabel="按完结状态筛选"
                     align="auto"
                     variant="pill"
@@ -454,9 +469,9 @@ function HomeContent() {
                       { value: 'ongoing', label: '连载中' },
                     ]}
                   />
-                  <div className="flex items-center gap-1.5 sm:ml-auto">
-                    <span className="hidden sm:block w-px h-4 bg-line mr-1" aria-hidden />
-                    <Dropdown
+                  <div className="flex flex-wrap items-center gap-1.5 w-full">
+                    <span className="hidden" aria-hidden />
+                    <FlatRow
                       ariaLabel="结果排序"
                       align="auto"
                       variant="pill"
@@ -537,7 +552,7 @@ function HomeContent() {
 
         {/* 首页推荐（有搜索时隐藏） */}
         {!urlQuery && (
-          <RecommendSection
+          <PlusHome
             onPick={(title) => {
               setInput(title);
               runSearch(title);

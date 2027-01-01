@@ -1,3 +1,4 @@
+import { regions } from './catalog';
 import { formatRemarks } from './remarks';
 
 /**
@@ -6,6 +7,7 @@ import { formatRemarks } from './remarks';
  */
 
 export interface FilterableItem {
+  area?: string;
   sourceKey: string;
   sourceName?: string;
   year?: string;
@@ -26,6 +28,7 @@ export type StatusFilter = 'all' | 'completed' | 'ongoing';
 export type SortOrder = 'default' | 'year' | 'episodes';
 
 export interface SearchFilterState {
+  regions?: string[];
   source: string;
   year: string;
   typeName: string;
@@ -142,6 +145,7 @@ export function buildFilterOptions(
 /** 是否有生效的筛选/排序 */
 export function hasActiveSearchFilters(filters: SearchFilterState): boolean {
   return (
+    Boolean(filters.regions?.length) ||
     filters.source !== 'all' ||
     filters.year !== 'all' ||
     filters.typeName !== 'all' ||
@@ -170,6 +174,8 @@ export function applySearchFilters<T extends FilterableGroup>(
     if (items.length === 0) continue;
     const narrowed = { ...group, items };
 
+    if (filters.regions?.length && !narrowed.items.some(item =>
+      regions(item.area).some(area => filters.regions?.includes(area)))) continue;
     if (filters.year !== 'all' && !groupYears(narrowed).includes(filters.year)) continue;
     if (filters.typeName !== 'all' && !groupTypes(narrowed).includes(filters.typeName)) continue;
     if (filters.status !== 'all' && !groupStatuses(narrowed).includes(filters.status)) continue;
