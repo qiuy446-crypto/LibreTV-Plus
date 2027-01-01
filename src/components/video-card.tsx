@@ -433,7 +433,7 @@ export function DoubanCard({ item, onClick }: { item: { title: string; cover: st
         )}
         {item.rating && (
           <span className={cn('absolute top-1.5 right-1.5 tag bg-black/70 text-rating font-medium')}>
-            ★ {item.rating}
+            豆瓣 {item.rating} 分
           </span>
         )}
       </div>

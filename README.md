@@ -1,4 +1,6 @@
-# LibreTV
+# LibreTV Plus
+
+[Plus 版部署、配置与更新记录](PLUS.md) · 基于 [LibreSpark/LibreTV](https://github.com/LibreSpark/LibreTV) 的独立定制版本。
 
 LibreTV Next.js 迁移版：免费在线视频聚合搜索与观看平台。基于 Next.js 15（App Router）+ TypeScript + Tailwind CSS，播放内核为 ArtPlayer + hls.js，支持亮暗双主题。
 
